@@ -1,0 +1,45 @@
+// firestore.rules
+// Deploy these rules in Firebase Console → Firestore → Rules tab
+// Or run: firebase deploy --only firestore:rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── USERS ──────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      // Anyone can read a user profile
+      allow read: if true;
+      // Only the user themselves can write their profile
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ── CAFES ──────────────────────────────────────────────────────────────
+    match /cafes/{cafeId} {
+      // Anyone can read cafe listings
+      allow read: if true;
+      // Only the cafe owner can update their own cafe
+      allow write: if request.auth != null && request.auth.uid == cafeId;
+
+      // ── MENU (subcollection) ──────────────────────────────────────────
+      match /menu/{itemId} {
+        // Anyone can read the menu
+        allow read: if true;
+        // Only the owner of this cafe can write menu items
+        allow write: if request.auth != null && request.auth.uid == cafeId;
+      }
+
+      // ── REVIEWS (subcollection) ───────────────────────────────────────
+      match /reviews/{reviewId} {
+        // Anyone can read reviews
+        allow read: if true;
+        // Logged-in users can add reviews
+        allow create: if request.auth != null;
+        // Only the cafe owner can reply (update replied/replyText fields)
+        allow update: if request.auth != null && request.auth.uid == cafeId;
+        // Nobody can delete reviews
+        allow delete: if false;
+      }
+    }
+  }
+}
