@@ -1,0 +1,31 @@
+[debug] [2026-05-28T05:46:54.621Z] ----------------------------------------------------------------------
+[debug] [2026-05-28T05:46:54.626Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\strawcy\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only hosting
+[debug] [2026-05-28T05:46:54.627Z] CLI Version:   15.19.0
+[debug] [2026-05-28T05:46:54.627Z] Platform:      win32
+[debug] [2026-05-28T05:46:54.627Z] Node Version:  v26.1.0
+[debug] [2026-05-28T05:46:54.627Z] Time:          Thu May 28 2026 13:46:54 GMT+0800 (Singapore Standard Time)
+[debug] [2026-05-28T05:46:54.627Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-05-28T05:46:57.863Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-28T05:46:57.864Z] > authorizing via signed-in user (nhekkyvillanueva@gmail.com)
+[debug] [2026-05-28T05:46:57.864Z] [iam] checking project cafehop-631d2 for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-05-28T05:46:57.865Z] Checked if tokens are valid: true, expires at: 1779950784886
+[debug] [2026-05-28T05:46:57.865Z] Checked if tokens are valid: true, expires at: 1779950784886
+[debug] [2026-05-28T05:46:57.867Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions [none]
+[debug] [2026-05-28T05:46:57.867Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions  x-goog-user-project=cafehop-631d2
+[debug] [2026-05-28T05:46:57.867Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-05-28T05:46:59.083Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions 403
+[debug] [2026-05-28T05:46:59.084Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions {"error":{"code":403,"message":"Caller does not have required permission to use project cafehop-631d2. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=cafehop-631d2 and then retry. Propagation of the new permission may take a few minutes.","status":"PERMISSION_DENIED","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"USER_PROJECT_DENIED","domain":"googleapis.com","metadata":{"containerInfo":"cafehop-631d2","service":"cloudresourcemanager.googleapis.com","consumer":"projects/cafehop-631d2","consoleUrl":"https://console.developers.google.com/iam-admin/iam?project=cafehop-631d2"}},{"@type":"type.googleapis.com/google.rpc.LocalizedMessage","locale":"en-US","message":"Caller does not have required permission to use project cafehop-631d2. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=cafehop-631d2 and then retry. Propagation of the new permission may take a few minutes."},{"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Google developer console IAM admin","url":"https://console.developers.google.com/iam-admin/iam?project=cafehop-631d2"}]}]}}
+[debug] [2026-05-28T05:46:59.085Z] [iam] error while checking permissions, command may fail: Request to https://cloudresourcemanager.googleapis.com/v1/projects/cafehop-631d2:testIamPermissions had HTTP Error: 403, Caller does not have required permission to use project cafehop-631d2. Grant the caller the roles/serviceusage.serviceUsageConsumer role, or a custom role with the serviceusage.services.use permission, by visiting https://console.developers.google.com/iam-admin/iam?project=cafehop-631d2 and then retry. Propagation of the new permission may take a few minutes.
+[debug] [2026-05-28T05:46:59.085Z] Checked if tokens are valid: true, expires at: 1779950784886
+[debug] [2026-05-28T05:46:59.086Z] Checked if tokens are valid: true, expires at: 1779950784886
+[debug] [2026-05-28T05:46:59.086Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/cafehop-631d2 [none]
+[debug] [2026-05-28T05:46:59.553Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/cafehop-631d2 403
+[debug] [2026-05-28T05:46:59.553Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/cafehop-631d2 {"error":{"code":403,"message":"The caller does not have permission","status":"PERMISSION_DENIED"}}
+[debug] [2026-05-28T05:46:59.554Z] Request to https://firebase.googleapis.com/v1beta1/projects/cafehop-631d2 had HTTP Error: 403, The caller does not have permission
+[debug] [2026-05-28T05:46:59.667Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects/cafehop-631d2 had HTTP Error: 403, The caller does not have permission
+    at responseToError (C:\Users\strawcy\AppData\Roaming\npm\node_modules\firebase-tools\lib\responseToError.js:53:12)
+    at RetryOperation._fn (C:\Users\strawcy\AppData\Roaming\npm\node_modules\firebase-tools\lib\apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to get Firebase project cafehop-631d2. Please make sure the project exists and your account has permission to access it.
