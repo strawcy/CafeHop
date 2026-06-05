@@ -20,7 +20,7 @@ const CafeCard = ({ cafe, onClick }) => {
         <div className="card-hover" onClick={() => onClick(cafe)} style={{ background: "#fff", borderRadius: 14, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,87,184,.10)", display: "flex", flexDirection: "column", height: 240 }}>
             {/* Cover image — fixed 130px */}
             <div style={{ height: 130, flexShrink: 0, background: cafe.coverImage ? "none" : "linear-gradient(135deg,var(--border),#d5c4b0)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 52, position: "relative", overflow: "hidden" }}>
-                {cafe.coverImage ? <img src={cafe.coverImage} alt={cafe.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span>{cafe.emoji || "🏪"}</span>}
+                {cafe.coverImage ? <img src={cafe.coverImage} alt={cafe.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <img src="/cafe_placeholder.png" alt="cafe" style={{ width: 64, height: 64 }} />}
                 {rating > 0 && <div style={{ position: "absolute", top: 10, right: 10, background: "#fff", borderRadius: 20, padding: "3px 10px", fontSize: 12, fontWeight: 600, color: "var(--primary)" }}>★ {rating.toFixed(1)}</div>}
                 <div style={{ position: "absolute", bottom: 10, left: 10, background: status.bg, borderRadius: 20, padding: "3px 10px", fontSize: 11, fontWeight: 700, color: status.color, display: "flex", alignItems: "center", gap: 5 }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: status.dot, display: "inline-block" }} />
@@ -30,7 +30,7 @@ const CafeCard = ({ cafe, onClick }) => {
             {/* Content — fills remaining 110px, space-between pushes rating to bottom */}
             <div style={{ flex: 1, padding: "10px 14px 12px", display: "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
                 <div style={{ overflow: "hidden" }}>
-                    <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 14, fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3 }}>{cafe.name}</div>
+                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 18, fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3 }}>{cafe.name}</div>
                     {(cafe.address || cafe.location) && (
                         <a
                             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cafe.address || cafe.location)}`}
@@ -55,8 +55,8 @@ const CafeCard = ({ cafe, onClick }) => {
                     <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
                         {rating > 0 ? (
                             <>
-                                <span style={{ fontFamily: "'Playfair Display',serif", fontSize: 16, fontWeight: 700, color: "var(--primary)", lineHeight: 1 }}>{rating.toFixed(1)}</span>
-                                <span style={{ fontSize: 12, color: "#f59e0b", letterSpacing: 0.5 }}>{"★".repeat(Math.round(rating))}{"☆".repeat(5 - Math.round(rating))}</span>
+                                <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: 700, color: "var(--primary)", lineHeight: 1 }}>{rating.toFixed(1)}</span>
+                                <span style={{ fontSize: 12, color: "#644b1f", letterSpacing: 0.5 }}>{"★".repeat(Math.round(rating))}{"☆".repeat(5 - Math.round(rating))}</span>
                             </>
                         ) : (
                             <span style={{ fontSize: 11, color: "var(--ink-muted)", fontStyle: "italic" }}>No reviews yet</span>
@@ -77,7 +77,7 @@ const AuthPromptModal = ({ onClose, onLogin, onSignup }) => (
     <div className="overlay" onClick={onClose}>
         <div className="auth-card fade-up" style={{ maxWidth: 360, position: "relative" }} onClick={e => e.stopPropagation()}>
             <button onClick={onClose} style={{ position: "absolute", background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "var(--ink-muted)", right: 20, top: 16 }}>✕</button>
-            <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 22, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>Join CaféHop</div>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 22, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>Join CaféHop</div>
             <p style={{ fontSize: 13, color: "var(--ink-soft)", marginBottom: 20 }}>Log in or create an account to view cafe details.</p>
             <BtnPrimary onClick={onLogin} style={{ marginTop: 0 }}>Log In</BtnPrimary>
             <BtnOutline onClick={onSignup}>Sign Up</BtnOutline>
@@ -114,28 +114,28 @@ export const Dashboard = ({ session, onLogout, onOpenAuth, onOwnerDashboard, onC
 
             <div style={{ background: "#fff", margin: "24px 32px 0", borderRadius: 14, padding: "20px 24px", boxShadow: "0 4px 20px rgba(0,87,184,.08)" }}>
                 <div style={{ display: "flex", alignItems: "center", border: "1.5px solid #e0d8ce", borderRadius: 10, padding: "10px 16px", gap: 10, marginBottom: 14, background: "var(--bg)" }}>
-                    <span>🔍</span>
+                    <img src="/cafesearch_icon.png" style={{ width: 35, height: 35 }} />
                     <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by cafe name, location, or vibe…"
-                        style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: "'DM Sans',sans-serif", fontSize: 15, color: "var(--ink)" }} />
+                        style={{ flex: 1, border: "none", outline: "none", background: "transparent", fontFamily: "'Inter',sans-serif", fontSize: 15, color: "var(--ink)" }} />
                     {search && <span onClick={() => setSearch("")} style={{ color: "var(--ink-muted)", cursor: "pointer", fontSize: 18 }}>×</span>}
                 </div>
                 <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-                    <select value={rating} onChange={e => setRating(e.target.value)} style={{ padding: "9px 12px", border: "1.5px solid #e0d8ce", borderRadius: 8, background: "#fff", fontSize: 14, color: "var(--ink)", cursor: "pointer" }}>
-                        <option value="">⭐ All Ratings</option>
-                        <option value="5">⭐ 5 Stars</option>
-                        <option value="4.5">⭐ 4.5+ Stars</option>
-                        <option value="4">⭐ 4+ Stars</option>
+                    <select value={rating} onChange={e => setRating(e.target.value)} style={{ padding: "6px 12px", paddingRight: "30px", border: "1.5px solid #e0d8ce", borderRadius: 8, background: "#fff", fontSize: 14, fontStyle: "bold", color: "var(--ink)", cursor: "pointer" }}>
+                        <option value="">★ All Ratings</option>
+                        <option value="5">★ 5 Stars</option>
+                        <option value="4.5">★ 4.5+ Stars</option>
+                        <option value="4">★ 4+ Stars</option>
                     </select>
-                    <select value={location} onChange={e => setLocation(e.target.value)} style={{ padding: "9px 12px", border: "1.5px solid #e0d8ce", borderRadius: 8, background: "#fff", fontSize: 14, color: "var(--ink)", cursor: "pointer" }}>
+                    <select value={location} onChange={e => setLocation(e.target.value)} style={{ padding: "6px 12px", border: "1.5px solid #e0d8ce", borderRadius: 8, background: "#fff", fontSize: 14, color: "var(--ink)", cursor: "pointer" }}>
                         <option value="">📍 All Locations</option>
                         {allLocations.map(loc => <option key={loc}>{loc}</option>)}
                     </select>
-                    {(rating || location || search) && <button onClick={clearFilters} style={{ padding: "9px 16px", borderRadius: 8, border: "none", background: "var(--bg)", color: "var(--primary)", fontSize: 13, cursor: "pointer" }}>Clear filters</button>}
-                    <div style={{ marginLeft: "auto", fontSize: 13, color: "var(--ink-muted)" }}>{loading ? "Loading…" : `${filtered.length} cafe${filtered.length !== 1 ? "s" : ""} found`}</div>
+                    {(rating || location || search) && <button onClick={clearFilters} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: "var(--bg)", color: "var(--primary)", fontSize: 13, cursor: "pointer" }}>Clear filters</button>}
+                    <div style={{ marginLeft: "auto", fontSize: 15, color: "var(--ink-muted)" }}>{loading ? "Loading…" : `${filtered.length} cafe${filtered.length !== 1 ? "s" : ""} found`}</div>
                 </div>
             </div>
 
-            <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: "24px 32px 14px" }}>
+            <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: "24px 32px 14px" }}>
                 {location ? `Cafés in ${location}` : "All Cafés"}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 20, margin: "0 32px 48px" }}>
@@ -146,7 +146,7 @@ export const Dashboard = ({ session, onLogout, onOpenAuth, onOwnerDashboard, onC
                         : (
                             <div style={{ gridColumn: "1/-1", textAlign: "center", padding: "72px 0", color: "var(--ink-muted)" }}>
                                 <div style={{ fontSize: 48, marginBottom: 16 }}>☕</div>
-                                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 20, fontWeight: 700, color: "var(--accent-light)", marginBottom: 8 }}>No cafés listed yet</div>
+                                <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 20, fontWeight: 700, color: "var(--accent-light)", marginBottom: 8 }}>No cafés listed yet</div>
                                 <div style={{ fontSize: 14, maxWidth: 320, margin: "0 auto", lineHeight: 1.7 }}>
                                     {location ? `No cafés in ${location}. Try a different location.` : "Cafe owners can register and list their cafés here."}
                                 </div>

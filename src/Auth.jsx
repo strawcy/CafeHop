@@ -104,7 +104,7 @@ export const SignupScreen = ({ role, onBack, onLogin, onSuccess, showToast }) =>
     };
 
     return (
-        <AuthCard avatar={isOwner ? "🏪" : "👤"} title={isOwner ? "Register Cafe" : "Create Account"} subtitle={isOwner ? "Set up your cafe profile" : "Sign up as a Coffee Lover"}>
+        <AuthCard avatar={<img src={isOwner ? "/cafe_placeholder.png" : "/cafe_usericon.png"} alt="" style={{ width: 90, height: 90, objectFit: "contain", mixBlendMode: "multiply" }} />} title={isOwner ? "Register Cafe" : "Create Account"} subtitle={isOwner ? "Set up your cafe profile" : "Sign up as a Coffee Lover"}>
             {!isOwner && (
                 <>
                     <GoogleBtn onClick={handleGoogle} loading={googleLoading}>Continue with Google</GoogleBtn>
@@ -130,13 +130,13 @@ export const RoleScreen = ({ onSelect, onLogin }) => (
     <div className="auth-card fade-up" style={{ maxWidth: 400, textAlign: "center", padding: "44px 36px" }}>
         <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 30, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>Join CaféHop</div>
         <div style={{ fontSize: 14, color: "var(--ink-muted)", marginBottom: 24 }}>Who are you joining as?</div>
-        {[{ role: "owner", emoji: "🏪", label: "Cafe Owner", sub: "Manage your cafe listing" },
-        { role: "user", emoji: "👤", label: "Coffee Lover", sub: "Discover cafes near you" }].map(({ role, emoji, label, sub }) => (
+        {[{ role: "owner", emoji: "/cafe_placeholder.png", label: "Cafe Owner", sub: "Manage your cafe listing." },
+        { role: "user", emoji: "/cafe_usericon.png", label: "Coffee Lover", sub: "Discover cafes near you!" }].map(({ role, emoji, label, sub }) => (
             <button key={role} onClick={() => onSelect(role)}
-                style={{ width: "100%", padding: "16px 20px", borderRadius: 12, background: "var(--bg)", border: "1.5px solid transparent", fontFamily: "'DM Sans',sans-serif", color: "var(--ink)", cursor: "pointer", marginBottom: 12, display: "flex", alignItems: "center", gap: 14, textAlign: "left", transition: "all .2s" }}
+                style={{ width: "100%", padding: "10px 25px", borderRadius: 12, background: "var(--bg)", border: "1.5px solid transparent", fontFamily: "'DM Sans',sans-serif", color: "var(--ink)", cursor: "pointer", marginBottom: 12, display: "flex", alignItems: "center", gap: 14, textAlign: "left", transition: "all .2s" }}
                 onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--primary)"; e.currentTarget.style.background = "var(--primary-light)"; }}
                 onMouseLeave={e => { e.currentTarget.style.borderColor = "transparent"; e.currentTarget.style.background = "var(--bg)"; }}>
-                <span style={{ fontSize: 28 }}>{emoji}</span>
+                <img src={emoji} style={{ width: 50, height: 50 }} />
                 <div><div style={{ fontWeight: 700, fontSize: 15 }}>{label}</div><div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>{sub}</div></div>
                 <span style={{ marginLeft: "auto", color: "var(--ink-muted)", fontSize: 18 }}>›</span>
             </button>
@@ -241,7 +241,7 @@ export const AuthPage = ({ initialScreen = "role", onAuthSuccess }) => {
     const { toast, showToast } = useToast();
     return (
         <div className="auth-wrap">
-           
+
             {screen === "role" && <RoleScreen onSelect={r => { setSignupRole(r); setScreen("signup"); }} onLogin={() => setScreen("login")} />}
             {screen === "signup" && <SignupScreen role={signupRole} onBack={() => setScreen("role")} onLogin={() => setScreen("login")} onSuccess={onAuthSuccess} showToast={showToast} />}
             {screen === "login" && <LoginScreen onSignup={() => setScreen("role")} onForgot={() => setScreen("forgot")} onSuccess={onAuthSuccess} showToast={showToast} />}

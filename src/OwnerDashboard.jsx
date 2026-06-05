@@ -21,7 +21,12 @@ const PROFILE_FIELDS = [
     ["description", "Description", "textarea"],
 ];
 const MENU_CATS = ["Coffee", "Tea", "Food", "Pastry", "Drinks"];
-const DASH_TABS = [{ id: "overview", label: "📊 Overview" }, { id: "menu", label: "🍽️ Menu" }, { id: "reviews", label: "⭐ Reviews" }, { id: "profile", label: "🏪 Profile" }];
+const DASH_TABS = [
+    { id: "overview", label: "Overview", icon: "cafe_info.png" },
+    { id: "menu", label: "Menu", icon: "cafe_menu.png" },
+    { id: "reviews", label: "Reviews", icon: "cafe_ratings.png" },
+    { id: "profile", label: "Profile", icon: "cafe_placeholder.png" }
+];
 
 const StatCard = ({ icon, label, value, sub, color = "var(--primary)" }) => (
     <div className="stat-card">
@@ -46,7 +51,7 @@ const ReviewsPanel = ({ reviews, avgRating, cafeId, showToast }) => {
             await saveReplyInStore(cafeId, reviewId, replyText.trim());
             setReplyingTo(null);
             setReplyText("");
-            showToast("Reply posted! ✅", "success");
+            showToast("Reply posted!", "success");
         } catch (e) { showToast("Failed to post reply.", "error"); }
         finally { setSavingReply(false); }
     };
@@ -65,7 +70,7 @@ const ReviewsPanel = ({ reviews, avgRating, cafeId, showToast }) => {
             </div>
             {reviews.length === 0
                 ? <div className="card" style={{ padding: "52px 24px", textAlign: "center" }}>
-                    <div style={{ fontSize: 40, marginBottom: 12 }}>⭐</div>
+                    <img src="/cafe_ratings.png" style={{ width: 40, height: 40, marginBottom: 12 }} />
                     <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 8 }}>No reviews yet</div>
                     <div style={{ fontSize: 13, color: "var(--ink-muted)", maxWidth: 340, margin: "0 auto" }}>Reviews from customers will appear here once submitted.</div>
                 </div>
@@ -303,8 +308,8 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
                 <div style={{ display: "flex", gap: 2 }}>
                     {DASH_TABS.map(t => (
                         <button key={t.id} onClick={() => setTab(t.id)} className="tab-btn"
-                            style={{ background: tab === t.id ? "var(--surface)" : "transparent", color: tab === t.id ? "var(--primary)" : "rgba(255,255,255,.8)", fontWeight: tab === t.id ? 700 : 400 }}>
-                            {t.label}
+                            style={{ background: tab === t.id ? "var(--surface)" : "transparent", color: tab === t.id ? "var(--primary)" : "rgba(255,255,255,.8)", fontWeight: tab === t.id ? 700 : 400, display: "flex", alignItems: "center", gap: 6 }}>
+                            <img src={`/${t.icon}`} style={{ width: 16, height: 16, verticalAlign: "middle" }} />{t.label}
                         </button>
                     ))}
                 </div>
@@ -317,14 +322,14 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
                     <div>
                         <div className="section-title" style={{ marginBottom: 20 }}>At a Glance</div>
                         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
-                            <StatCard icon="🍽️" label="Menu Items" value={activeMenu.length} sub={activeMenu.length > 0 ? `${activeMenu.filter(i => i.available !== false).length} available` : "Add items in Menu tab"} color="var(--ok)" />
-                            <StatCard icon="⭐" label="Avg Rating" value={avgRating} sub={activeReviews.length > 0 ? `${activeReviews.length} review${activeReviews.length !== 1 ? "s" : ""}` : "No reviews yet"} color="var(--accent)" />
+                            <StatCard icon={<img src="/cafe_menu.png" style={{ width: 28, height: 28 }} />} label="Menu Items" value={activeMenu.length} sub={activeMenu.length > 0 ? `${activeMenu.filter(i => i.available !== false).length} available` : "Add items in Menu tab"} color="var(--ok)" />
+                            <StatCard icon={<img src="/cafe_ratings.png" style={{ width: 28, height: 28 }} />} label="Avg Rating" value={avgRating} sub={activeReviews.length > 0 ? `${activeReviews.length} review${activeReviews.length !== 1 ? "s" : ""}` : "No reviews yet"} color="var(--accent)" />
                             <StatCard icon={STATUS_CONFIG[shopStatus].emoji} label="Shop Status" value={STATUS_CONFIG[shopStatus].label} sub="Change in Overview" color={STATUS_CONFIG[shopStatus].color} />
                         </div>
 
                         {!live.name && (
                             <div className="card" style={{ padding: "28px 24px", marginBottom: 24, border: "2px dashed var(--border)", textAlign: "center" }}>
-                                <div style={{ fontSize: 40, marginBottom: 12 }}>☕</div>
+                                <img src="/cafe_placeholder.png" style={{ width: 40, height: 40, marginBottom: 12 }} />
                                 <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>Welcome! Let's set up your cafe</div>
                                 <div style={{ fontSize: 14, color: "var(--ink-muted)", marginBottom: 20 }}>Fill in your profile and add menu items so customers can discover you.</div>
                                 <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
@@ -369,7 +374,7 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
                                 {activeReviews.length > 0 && <span onClick={() => setTab("reviews")} style={{ fontSize: 13, color: "var(--primary)", cursor: "pointer" }}>View all →</span>}
                             </div>
                             {activeReviews.length === 0
-                                ? <div style={{ textAlign: "center", padding: "32px 0", color: "var(--ink-muted)" }}><div style={{ fontSize: 32, marginBottom: 10 }}>⭐</div><div style={{ fontSize: 14 }}>No reviews yet — they'll appear here once customers leave feedback.</div></div>
+                                ? <div style={{ textAlign: "center", padding: "32px 0", color: "var(--ink-muted)" }}><img src="/cafe_ratings.png" style={{ width: 32, height: 32, marginBottom: 10 }} /><div style={{ fontSize: 14 }}>No reviews yet — they'll appear here once customers leave feedback.</div></div>
                                 : activeReviews.slice(0, 3).map((r, i) => (
                                     <div key={r.id} style={{ padding: "12px 0", borderBottom: i < 2 ? "1px solid #f0ebe3" : "none", display: "flex", gap: 12 }}>
                                         <div style={{ width: 36, height: 36, background: "var(--border)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: "var(--primary)" }}>{(r.user || r.userName || "?")[0]}</div>
@@ -413,11 +418,11 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
 
                         <div className="card" style={{ overflow: "hidden" }}>
                             {activeMenu.length === 0
-                                ? <div style={{ textAlign: "center", padding: "52px 24px", color: "var(--ink-muted)" }}><div style={{ fontSize: 40, marginBottom: 12 }}>🍽️</div><div style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 6 }}>Your menu is empty</div><div style={{ fontSize: 13 }}>Click "+ Add Item" to add your first menu item.</div></div>
+                                ? <div style={{ textAlign: "center", padding: "52px 24px", color: "var(--ink-muted)" }}><img src="/cafe_menu.png" style={{ width: 40, height: 40, marginBottom: 12 }} /><div style={{ fontSize: 15, fontWeight: 600, color: "var(--ink-muted)", marginBottom: 6 }}>Your menu is empty</div><div style={{ fontSize: 13 }}>Click "+ Add Item" to add your first menu item.</div></div>
                                 : activeMenu.map((item, idx) => (
                                     <div key={item.id || idx} className="menu-row" style={{ borderBottom: idx < activeMenu.length - 1 ? "1px solid var(--bg)" : "none" }}>
                                         <div style={{ width: 44, height: 44, borderRadius: 8, overflow: "hidden", background: "var(--bg)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
-                                            {item.image ? <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "🍽️"}
+                                            {item.image ? <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <img src="/cafe_menu.png" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                                         </div>
                                         <div style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>{item.name}</div>
                                         <div style={{ fontSize: 12, color: "var(--ink-muted)" }}>{item.category}</div>
@@ -471,7 +476,7 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
                                     : <div style={{ height: 160, borderRadius: 12, overflow: "hidden" }}>
                                         {activeCover
                                             ? <img src={activeCover} alt="cover" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                            : <div style={{ height: "100%", background: "linear-gradient(135deg,var(--ink),var(--primary-dark))", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48 }}>🏪</div>}
+                                            : <div style={{ height: "100%", background: "linear-gradient(135deg,var(--ink),var(--primary-dark))", display: "flex", alignItems: "center", justifyContent: "center" }}><img src="/cafe_placeholder.png" style={{ width: 48, height: 48 }} /></div>}
                                     </div>
                                 }
                             </div>
@@ -550,7 +555,7 @@ export const OwnerDashboard = ({ session, onLogout, onOpenAuth, onPublicDashboar
                                         style={{ border: "2px solid var(--danger)", background: "transparent", color: "var(--danger)", marginLeft: 16, flexShrink: 0 }}
                                         onMouseEnter={e => { e.currentTarget.style.background = "var(--danger)"; e.currentTarget.style.color = "#fff"; }}
                                         onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--danger)"; }}>
-                                        🗑️ Delete Account
+                                        Delete Account
                                     </button>
                                 </div>
                             </div>

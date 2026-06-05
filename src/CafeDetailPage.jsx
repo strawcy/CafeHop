@@ -69,22 +69,22 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
         <div style={{ minHeight: "100vh", background: "var(--bg)" }}>
             <Navbar session={session} onLogout={onLogout} onOpenAuth={onOpenAuth} onOwnerDashboard={onOwnerDashboard} onPublicDashboard={onBack} activePage="public" cafeName={ownerCafeName} />
             <div className="fade-up" style={{ maxWidth: 780, margin: "0 auto", padding: "28px 24px 60px" }}>
-                <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, color: "var(--primary)", fontWeight: 600, marginBottom: 20 }}>← Back to cafés</button>
+                <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 13, color: "var(--primary)", fontWeight: 600, marginBottom: 20 }}>←  Back to cafés</button>
 
                 {/* Hero */}
                 <div style={{ height: 260, borderRadius: 20, overflow: "hidden", background: live.coverImage ? "none" : "linear-gradient(135deg,var(--border),var(--accent-light))", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 96, position: "relative", marginBottom: 28, boxShadow: "0 8px 32px rgba(0,87,184,.10)" }}>
-                    {live.coverImage ? <img src={live.coverImage} alt={live.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span>{live.emoji || "🏪"}</span>}
-                    {live.location && <div style={{ position: "absolute", bottom: 18, left: 20, background: "rgba(255,255,255,.92)", borderRadius: 20, padding: "5px 14px", fontSize: 13, fontWeight: 700, color: "var(--primary)" }}>📍 {live.location}</div>}
-                    {avgRating && <div style={{ position: "absolute", bottom: 18, right: 20, background: "rgba(255,255,255,.92)", borderRadius: 20, padding: "5px 14px", fontSize: 13, fontWeight: 700, color: "var(--accent)" }}>★ {avgRating} <span style={{ color: "var(--ink-muted)", fontWeight: 400 }}>({reviews.length})</span></div>}
+                    {live.coverImage ? <img src={live.coverImage} alt={live.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <img src="/cafe_placeholder.png" alt="cafe" style={{ width: 96, height: 96 }} />}
+                    {live.location && <div style={{ position: "absolute", bottom: 18, left: 20, background: "rgba(255,255,255,.92)", borderRadius: 20, padding: "5px 14px", fontSize: 13, fontWeight: 700, color: "var(--primary)", display: "flex", alignItems: "center", gap: 6 }}><img src="/cafe_location.png" style={{ width: 18, height: 18 }} /> {live.location}</div>}
+                    {avgRating && <div style={{ position: "absolute", bottom: 18, right: 20, background: "rgba(255,255,255,.92)", borderRadius: 20, padding: "5px 14px", fontSize: 13, fontWeight: 700, color: "var(--accent)", display: "flex", alignItems: "center", gap: 6 }}><img src="/cafe_ratings.png" style={{ width: 18, height: 18 }} /> {avgRating} <span style={{ color: "var(--ink-muted)", fontWeight: 400 }}>({reviews.length})</span></div>}
                 </div>
 
-                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 32, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>{live.name}</div>
-                {tags.length > 0 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>{tags.map(t => <span key={t} className="tag-lg">{t}</span>)}</div>}
+                <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 35, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>{live.name}</div>
+                {tags.length > 0 && <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>{tags.map(t => <span key={t} className="tag-lg">{t}</span>)}</div>}
 
                 {/* Tabs */}
                 <div style={{ display: "flex", borderBottom: "2px solid var(--border)", marginBottom: 28, background: "#fff", borderRadius: "12px 12px 0 0", padding: "0 8px" }}>
-                    {[["info", "ℹ️ Info"], ["menu", "🍽️ Menu"], ["reviews", `⭐ Reviews${reviews.length > 0 ? ` (${reviews.length})` : ""}`], ["photos", "📸 Photos"]].map(([id, label]) => (
-                        <button key={id} onClick={() => setTab(id)} style={{ padding: "14px 22px", border: "none", background: "transparent", fontFamily: "'DM Sans',sans-serif", fontSize: 14, fontWeight: tab === id ? 700 : 400, color: tab === id ? "var(--ink)" : "var(--ink-muted)", cursor: "pointer", borderBottom: `3px solid ${tab === id ? "var(--primary)" : "transparent"}`, marginBottom: -2 }}>{label}</button>
+                    {[["info", "cafe_info.png", "Info"], ["menu", "cafe_menu.png", "Menu"], ["reviews", "cafe_ratings.png", `Reviews${reviews.length > 0 ? " (" + reviews.length + ")" : ""}`], ["photos", "cafe_photos.png", "Photos"]].map(([id, icon, label]) => (
+                        <button key={id} onClick={() => setTab(id)} style={{ padding: "15px 25px", border: "none", background: "transparent", fontFamily: "'Inter',sans-serif", fontSize: 16, fontWeight: tab === id ? 700 : 400, color: tab === id ? "var(--ink)" : "var(--ink-muted)", cursor: "pointer", borderBottom: `3px solid ${tab === id ? "var(--primary)" : "transparent"}`, marginBottom: -2, display: "flex", alignItems: "center", gap: 4 }}><img src={`/${icon}`} style={{ width: 30, height: 30 }} />{label}</button>
                     ))}
                 </div>
 
@@ -92,9 +92,9 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
                 {tab === "info" && (
                     <div className="fade-in card" style={{ padding: "22px 24px" }}>
                         {live.description && <p style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.8, marginBottom: 16 }}>{live.description}</p>}
-                        {[["📍", "Address", live.address], ["📞", "Phone", live.phone], ["🕐", "Hours", live.hours]].map(([icon, label, val]) => val ? (
+                        {[["/cafe_location.png", "Address", live.address], ["/cafe_contact.png", "Phone", live.phone], ["/cafe_hours.png", "Hours", live.hours]].map(([icon, label, val]) => val ? (
                             <div key={label} style={{ display: "flex", gap: 12, paddingBottom: 14, marginBottom: 14, borderBottom: label !== "Hours" ? "1px solid var(--bg)" : "none" }}>
-                                <span style={{ fontSize: 18 }}>{icon}</span>
+                                <img src={icon} style={{ width: 40, height: 40, marginTop: 2 }} />
                                 <div><div className="label">{label}</div><div style={{ fontSize: 14, color: "var(--ink)" }}>{val}</div></div>
                             </div>
                         ) : null)}
@@ -116,7 +116,7 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
                                             {items.map((item, i) => (
                                                 <div key={item.id || i} style={{ display: "flex", alignItems: "center", padding: "12px 16px", borderBottom: i < items.length - 1 ? "1px solid var(--bg)" : "none", opacity: item.available === false ? 0.5 : 1, gap: 12 }}>
                                                     <div style={{ width: 44, height: 44, borderRadius: 10, overflow: "hidden", background: "linear-gradient(135deg,#f0e8dc,#e0cdb8)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>
-                                                        {item.image ? <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "☕"}
+                                                        {item.image ? <img src={item.image} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <img src="/cafe_menu.png" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                                                     </div>
                                                     <div style={{ flex: 1 }}>
                                                         <div style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{item.name}</div>
@@ -139,7 +139,7 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
                         {reviews.length > 0 && (
                             <div className="card" style={{ padding: "20px 24px", marginBottom: 20, display: "flex", alignItems: "center", gap: 20 }}>
                                 <div style={{ textAlign: "center", minWidth: 72 }}>
-                                    <div style={{ fontFamily: "'Playfair Display',serif", fontSize: 42, fontWeight: 700, color: "var(--primary)", lineHeight: 1 }}>{avgRating}</div>
+                                    <div style={{ fontFamily: "'Inter',sans-serif", fontSize: 42, fontWeight: 700, color: "var(--primary)", lineHeight: 1 }}>{avgRating}</div>
                                     <Stars rating={parseFloat(avgRating)} size={14} />
                                     <div style={{ fontSize: 11, color: "var(--ink-muted)", marginTop: 4 }}>{reviews.length} review{reviews.length !== 1 ? "s" : ""}</div>
                                 </div>
@@ -206,7 +206,7 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
                         )}
                         {submitted && (
                             <div style={{ textAlign: "center", padding: "16px 20px", marginBottom: 20, background: "#f0fdf4", borderRadius: 12, border: "1.5px solid #86efac", color: "#15803d", fontSize: 14, fontWeight: 600 }}>
-                                ✅ Thanks for your review!
+                                Thanks for your review!
                             </div>
                         )}
                         {alreadyReviewed && !submitted && (
@@ -222,7 +222,7 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
 
                         {/* Review list */}
                         {reviews.length === 0
-                            ? <div style={{ textAlign: "center", color: "var(--ink-muted)", padding: "60px 0" }}>⭐ No reviews yet. Be the first!</div>
+                            ? <div style={{ textAlign: "center", color: "var(--ink-muted)", padding: "60px 0" }}>No reviews yet. Be the first!</div>
                             : <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                                 {[...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(r => {
                                     const hearted = session && (r.heartedBy || []).includes(session.uid);
@@ -313,7 +313,7 @@ export const CafeDetailPage = ({ cafe, session, onBack, onLogout, onOpenAuth, on
                 {tab === "photos" && (
                     <div className="fade-in">
                         {gallery.length === 0
-                            ? <div style={{ textAlign: "center", color: "var(--ink-muted)", padding: "60px 0" }}>📸 No photos uploaded yet.</div>
+                            ? <div style={{ textAlign: "center", color: "var(--ink-muted)", padding: "60px 0", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}><img src="/cafesearch_icon.png" style={{ width: 40, height: 40 }} />No photos uploaded yet.</div>
                             : <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
                                 {gallery.map((img, i) => <div key={i} style={{ aspectRatio: "4/3", borderRadius: 14, overflow: "hidden" }}><img src={img} alt={`photo-${i}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} /></div>)}
                             </div>

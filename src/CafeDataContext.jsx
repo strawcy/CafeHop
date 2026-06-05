@@ -1,36 +1,28 @@
-import { useState, useEffect, useCallback, createContext, useContext } from "react";
+import { useState, useEffect, useCallback, useRef, createContext, useContext } from "react";
 import {
     getCafe, updateCafeProfile,
     updateCoverImage, updateGallery,
     getCafeMenu, addMenuItem, updateMenuItem, deleteMenuItem,
     getCafeReviews, replyToReview, addReview, heartReview,
-    subscribeToCafes, deleteCafe,
+    subscribeToCafes, deleteCafe, deleteReview,
 } from "./firebase";
 
 // ─── CAFE DATA CONTEXT ────────────────────────────────────────────────────────
-// Single source of truth — synced from Firestore via real-time onSnapshot.
-// Your firebase.js schema: cafes/{uid} (flat fields) + cafes/{uid}/menu + cafes/{uid}/reviews subcollections.
 export const CafeDataContext = createContext(null);
 export const useCafeData = () => useContext(CafeDataContext);
 
 export function CafeDataProvider({ children }) {
-    // store: { [cafeId]: { ...cafeDoc, menu: [], reviews: [] } }
     const [store, setStore] = useState({});
     const [loading, setLoading] = useState(true);
 
     // ── Real-time listener on the cafes collection ────────────────────────────
-    // Fires immediately on mount and whenever any cafe doc changes.
     useEffect(() => {
         const unsub = subscribeToCafes(cafes => {
             setStore(prev => {
                 const next = { ...prev };
                 cafes.forEach(c => {
-                    // c.reviews = count number from Firestore root doc
-                    // preserve locally-loaded reviews array and menu — don't wipe on snapshot refresh
                     const prevEntry = prev[c.id];
                     const localReviews = prevEntry?.reviews;
-                    // If we have a locally-loaded reviews array, recompute rating from it
-                    // so Firestore snapshot doesn't overwrite our optimistic update
                     const liveRating = Array.isArray(localReviews) && localReviews.length
                         ? parseFloat((localReviews.reduce((s, r) => s + (r.rating || 0), 0) / localReviews.length).toFixed(1))
                         : c.rating || 0;
@@ -52,7 +44,7 @@ export function CafeDataProvider({ children }) {
         return () => unsub();
     }, []);
 
-    // ── Load owner's full cafe (including menu subcollection) after login ─────
+    // ── Load owner's full cafe after login ────────────────────────────────────
     const loadOwnerCafe = useCallback(async uid => {
         try {
             const [cafe, menu, reviews] = await Promise.all([
@@ -65,32 +57,29 @@ export function CafeDataProvider({ children }) {
     }, []);
 
     // ── Load menu + reviews for a public cafe detail page ────────────────────
+    const loadedCafes = useRef(new Set());
     const loadCafeDetails = useCallback(async id => {
-        if (store[id]?.menu !== null) return; // already loaded
+        if (loadedCafes.current.has(id)) return;
+        loadedCafes.current.add(id);
         try {
             const [menu, reviews] = await Promise.all([getCafeMenu(id), getCafeReviews(id)]);
             const liveRating = reviews.length
                 ? parseFloat((reviews.reduce((s, r) => s + (r.rating || 0), 0) / reviews.length).toFixed(1))
                 : (store[id]?.rating || 0);
             setStore(s => ({ ...s, [id]: { ...s[id], menu, reviews, rating: liveRating, reviewCount: reviews.length } }));
-        } catch (e) { console.error("loadCafeDetails:", e); }
+        } catch (e) { console.error("loadCafeDetails:", e); loadedCafes.current.delete(id); }
     }, [store]);
 
     const getCafeData = useCallback(id => store[id] || null, [store]);
 
-    // All published cafes for the homepage — inject live rating + correct count
     const getAllCafesFromStore = useCallback(() =>
         Object.values(store)
             .filter(c => c.name)
             .map(c => {
                 const reviewArr = Array.isArray(c.reviews) ? c.reviews : [];
-                // Prefer Firestore reviewCount (always accurate); fall back to loaded array length
-                // Prefer the loaded array length (always up-to-date after add/delete);
-                // fall back to Firestore count field only when array hasn't been loaded yet
                 const reviewCount = reviewArr.length > 0
                     ? reviewArr.length
                     : (c.reviewCount ?? c.reviews ?? 0);
-                // Compute live rating from loaded array; else use Firestore rating field
                 const liveRating = reviewArr.length
                     ? parseFloat((reviewArr.reduce((s, r) => s + (r.rating || 0), 0) / reviewArr.length).toFixed(1))
                     : (c.rating || 0);
@@ -98,7 +87,7 @@ export function CafeDataProvider({ children }) {
             }),
         [store]);
 
-    // ── Write helpers — optimistic local update + Firestore write ─────────────
+    // ── Write helpers ─────────────────────────────────────────────────────────
 
     const saveProfile = useCallback(async (id, data) => {
         setStore(s => ({ ...s, [id]: { ...s[id], ...data } }));
@@ -106,18 +95,17 @@ export function CafeDataProvider({ children }) {
     }, []);
 
     const saveCover = useCallback(async (id, dataUrl) => {
-        setStore(s => ({ ...s, [id]: { ...s[id], coverImage: dataUrl } })); // optimistic preview
-        const compressed = await updateCoverImage(id, dataUrl);             // compress + save to Firestore
+        setStore(s => ({ ...s, [id]: { ...s[id], coverImage: dataUrl } }));
+        const compressed = await updateCoverImage(id, dataUrl);
         if (compressed) setStore(s => ({ ...s, [id]: { ...s[id], coverImage: compressed } }));
     }, []);
 
     const saveGalleryData = useCallback(async (id, imgs) => {
-        setStore(s => ({ ...s, [id]: { ...s[id], gallery: imgs } }));       // optimistic preview
-        const compressed = await updateGallery(id, imgs);                   // compress + save to Firestore
+        setStore(s => ({ ...s, [id]: { ...s[id], gallery: imgs } }));
+        const compressed = await updateGallery(id, imgs);
         if (compressed) setStore(s => ({ ...s, [id]: { ...s[id], gallery: compressed } }));
     }, []);
 
-    // Menu uses subcollection — addMenuItem/deleteMenuItem/updateMenuItem
     const addMenuItemToStore = useCallback(async (cafeId, item) => {
         const newId = await addMenuItem(cafeId, item);
         const newItem = { ...item, id: newId };
@@ -141,7 +129,6 @@ export function CafeDataProvider({ children }) {
         }));
     }, []);
 
-    // Reviews — subcollection, read-only for owners (reply only)
     const saveReplyInStore = useCallback(async (cafeId, reviewId, text) => {
         await replyToReview(cafeId, reviewId, text);
         setStore(s => ({
@@ -190,6 +177,29 @@ export function CafeDataProvider({ children }) {
         await deleteCafe(id);
     }, []);
 
+    // ── Delete a review — optimistic update first, then Firestore ────────────
+    const deleteReviewFromStore = useCallback(async (cafeId, reviewId) => {
+        // Update UI instantly
+        loadedCafes.current.delete(cafeId);
+        setStore(s => {
+            const updatedReviews = (s[cafeId]?.reviews || []).filter(r => r.id !== reviewId);
+            const avg = updatedReviews.length
+                ? updatedReviews.reduce((a, r) => a + (r.rating || 0), 0) / updatedReviews.length
+                : 0;
+            return {
+                ...s,
+                [cafeId]: {
+                    ...s[cafeId],
+                    reviews: updatedReviews,
+                    rating: parseFloat(avg.toFixed(1)),
+                    reviewCount: updatedReviews.length,
+                }
+            };
+        });
+        // Then persist to Firestore
+        await deleteReview(cafeId, reviewId);
+    }, []);
+
     return (
         <CafeDataContext.Provider value={{
             getCafeData, getAllCafesFromStore, loading,
@@ -197,7 +207,7 @@ export function CafeDataProvider({ children }) {
             saveProfile, saveCover, saveGalleryData,
             addMenuItemToStore, updateMenuItemInStore, removeMenuItemFromStore,
             saveReplyInStore, addReviewToStore, heartReviewInStore,
-            deleteCafeFromStore,
+            deleteCafeFromStore, deleteReviewFromStore,
         }}>
             {children}
         </CafeDataContext.Provider>
